@@ -9,8 +9,14 @@ import {
 } from "lucide-react";
 import { useData } from "../context/DataProvider";
 import { EmployeeCard } from "./EmployeeCard";
+import { EmployeeTableRow } from "./EmployeeTableRow";
+import { EmployeeCompactRow } from "./EmployeeCompactRow";
 
-export const FilialAccordion = () => {
+export const FilialAccordion = ({
+  viewMode = "cards",
+  isFavorite,
+  onToggleFavorite,
+}) => {
   const { filials, departments, users } = useData();
 
   const [openFilialId, setOpenFilialId] = useState(null);
@@ -112,32 +118,66 @@ export const FilialAccordion = () => {
 
   return (
     <div className="space-y-3">
-      {/* 📌 ЛИПКИЙ ЗАГОЛОВОК КОНТЕКСТА */}
+      {/* 📌 ЛИПКИЙ ЗАГОЛОВОК КОНТЕКСТА (хлебные крошки) */}
       {stickyLabel && (
         <div
-          className={`sticky top-0 z-30 bg-blue-600 text-white px-4 py-3 shadow-lg flex items-center gap-2 rounded-b-lg mb-3 border-t border-blue-500 transition-all duration-300 ${
+          className={`sticky top-0 z-30 bg-blue-600 text-white px-4 py-3 shadow-lg rounded-b-lg mb-3 border-t border-blue-500 transition-all duration-300 ${
             showStickyHeader
               ? "opacity-100 translate-y-0"
               : "opacity-0 -translate-y-full pointer-events-none"
           }`}
         >
-          <Navigation className="w-4 h-4 flex-shrink-0 animate-pulse" />
-          <span className="font-medium text-sm truncate">{stickyLabel}</span>
+          <div className="flex items-center gap-2">
+            <Navigation className="w-4 h-4 flex-shrink-0 animate-pulse" />
 
-          <button
-            onClick={() => {
-              if (openDeptId) {
-                setOpenDeptId(null);
-              } else {
-                setOpenFilialId(null);
-              }
-              setShowStickyHeader(false);
-            }}
-            className="ml-auto p-1 hover:bg-blue-700 rounded transition-colors"
-            title={openDeptId ? "Свернуть отдел" : "Свернуть филиал"}
-          >
-            <X className="w-4 h-4" />
-          </button>
+            {/* Хлебные крошки */}
+            <div className="flex items-center gap-2 flex-1 min-w-0 text-sm">
+              {/* Филиал (кликабельный) */}
+              {activeFilial && (
+                <>
+                  <button
+                    onClick={() => {
+                      setOpenDeptId(null);
+                    }}
+                    className="flex items-center gap-1.5 hover:bg-blue-700 px-2 py-1 rounded transition-colors font-medium truncate max-w-[200px]"
+                    title="Перейти к филиалу"
+                  >
+                    <Building className="w-3.5 h-3.5 flex-shrink-0" />
+                    <span className="truncate">{activeFilial.name}</span>
+                  </button>
+
+                  {/* Разделитель */}
+                  {activeDept && (
+                    <ChevronRight className="w-4 h-4 flex-shrink-0 opacity-60" />
+                  )}
+                </>
+              )}
+
+              {/* Отдел (текущий уровень — не кликабельный) */}
+              {activeDept && (
+                <div className="flex items-center gap-1.5 px-2 py-1 font-semibold truncate">
+                  <Users className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="truncate">{activeDept.name}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Кнопка закрытия */}
+            <button
+              onClick={() => {
+                if (openDeptId) {
+                  setOpenDeptId(null);
+                } else {
+                  setOpenFilialId(null);
+                }
+                setShowStickyHeader(false);
+              }}
+              className="ml-2 p-1 hover:bg-blue-700 rounded transition-colors flex-shrink-0"
+              title={openDeptId ? "Свернуть отдел" : "Свернуть филиал"}
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -242,16 +282,14 @@ export const FilialAccordion = () => {
                             )}
 
                             {/* Собираем сотрудников:
-        - Прямые сотрудники родительского отдела
-        - Сотрудники подотделов без имени (объединяются) */}
+                            - Прямые сотрудники родительского отдела
+                            - Сотрудники подотделов без имени (объединяются) */}
                             {(() => {
-                              // 1. Прямые сотрудники родительского отдела
                               const directUsers = users.filter(
                                 (u) =>
                                   u.department_id === parentDept.id && u.active,
                               );
 
-                              // 2. Сотрудники подотделов без имени
                               const usersFromNamelessChildren = childDepartments
                                 .filter((childDept) => !childDept.name)
                                 .flatMap((childDept) =>
@@ -262,15 +300,81 @@ export const FilialAccordion = () => {
                                   ),
                                 );
 
-                              // 3. Объединяем и сортируем по полю sort
                               const mergedUsers = [
                                 ...directUsers,
                                 ...usersFromNamelessChildren,
                               ].sort((a, b) => a.sort - b.sort);
 
+                              // Рендер в зависимости от режима просмотра
+                              if (viewMode === "table") {
+                                return (
+                                  <div className="overflow-x-auto mb-3">
+                                    <table className="w-full">
+                                      <thead className="bg-gray-50 border-b border-gray-200">
+                                        <tr>
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            ФИО
+                                          </th>
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            Должность
+                                          </th>
+                                          <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase w-20">
+                                            Местный
+                                          </th>
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            Мобильный
+                                          </th>
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            Email
+                                          </th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {mergedUsers.map((user) => (
+                                          <EmployeeTableRow
+                                            user={user}
+                                            isFavorite={
+                                              isFavorite
+                                                ? isFavorite(user.id)
+                                                : false
+                                            }
+                                            onToggleFavorite={onToggleFavorite}
+                                          />
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                );
+                              }
+
+                              if (viewMode === "compact") {
+                                return (
+                                  <div className="border border-gray-200 rounded-lg overflow-hidden mb-3">
+                                    {mergedUsers.map((user) => (
+                                      <EmployeeCompactRow
+                                        user={user}
+                                        isFavorite={
+                                          isFavorite
+                                            ? isFavorite(user.id)
+                                            : false
+                                        }
+                                        onToggleFavorite={onToggleFavorite}
+                                      />
+                                    ))}
+                                  </div>
+                                );
+                              }
+
+                              // По умолчанию — карточки
                               return mergedUsers.map((user) => (
                                 <div key={user.id} className="mb-2">
-                                  <EmployeeCard user={user} />
+                                  <EmployeeCard
+                                    user={user}
+                                    isFavorite={
+                                      isFavorite ? isFavorite(user.id) : false
+                                    }
+                                    onToggleFavorite={onToggleFavorite}
+                                  />
                                 </div>
                               ));
                             })()}
@@ -307,11 +411,74 @@ export const FilialAccordion = () => {
                                       }}
                                     />
                                   )}
-                                  <div className="space-y-2">
-                                    {childUsers.map((user) => (
-                                      <EmployeeCard key={user.id} user={user} />
-                                    ))}
-                                  </div>
+                                  {viewMode === "table" ? (
+                                    <div className="overflow-x-auto">
+                                      <table className="w-full">
+                                        <thead className="bg-gray-50 border-b border-gray-200">
+                                          <tr>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                              ФИО
+                                            </th>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                              Должность
+                                            </th>
+                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase w-20">
+                                              Местный
+                                            </th>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                              Мобильный
+                                            </th>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                              Email
+                                            </th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {childUsers.map((user) => (
+                                            <EmployeeTableRow
+                                              user={user}
+                                              isFavorite={
+                                                isFavorite
+                                                  ? isFavorite(user.id)
+                                                  : false
+                                              }
+                                              onToggleFavorite={
+                                                onToggleFavorite
+                                              }
+                                            />
+                                          ))}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  ) : viewMode === "compact" ? (
+                                    <div className="border border-gray-200 rounded-lg overflow-hidden">
+                                      {childUsers.map((user) => (
+                                        <EmployeeCompactRow
+                                          user={user}
+                                          isFavorite={
+                                            isFavorite
+                                              ? isFavorite(user.id)
+                                              : false
+                                          }
+                                          onToggleFavorite={onToggleFavorite}
+                                        />
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <div className="space-y-2">
+                                      {childUsers.map((user) => (
+                                        <EmployeeCard
+                                          user={user}
+                                          isFavorite={
+                                            isFavorite
+                                              ? isFavorite(user.id)
+                                              : false
+                                          }
+                                          onToggleFavorite={onToggleFavorite}
+                                        />
+                                      ))}
+                                    </div>
+                                  )}
                                 </div>
                               );
                             })}

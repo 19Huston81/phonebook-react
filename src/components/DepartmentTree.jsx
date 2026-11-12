@@ -41,7 +41,11 @@ export const DepartmentTree = ({ department, users, isOpen, onToggle }) => {
           {activeUsers
             .sort((a, b) => a.sort - b.sort)
             .map((user) => (
-              <EmployeeCard key={user.id} user={user} />
+              <EmployeeCard
+                user={user}
+                isFavorite={isFavorite ? isFavorite(user.id) : false}
+                onToggleFavorite={onToggleFavorite}
+              />
             ))}
         </div>
       )}

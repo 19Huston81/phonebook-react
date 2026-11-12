@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { useData } from "../../context/DataProvider";
 import { checkServerAvailable } from "../../utils/api";
+import { SaveStatusIndicator } from "./SaveStatusIndicator";
+import { DataRevision } from "./DataRevision";
 
 /**
  * Панель управления данными с автосохранением и резервным копированием
@@ -25,11 +27,13 @@ export const JsonExporter = () => {
     dataSource,
     saveStatus,
     lastSavedAt,
-    manualSave,
+    createBackup,
   } = useData();
+
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
   const [serverAvailable, setServerAvailable] = useState(false);
+  const [showRevision, setShowRevision] = useState(false);
 
   useEffect(() => {
     const check = async () => {
@@ -48,17 +52,20 @@ export const JsonExporter = () => {
     setStatus("saving");
     setMessage("Создание резервной копии...");
 
-    const result = await manualSave();
+    const result = await createBackup();
 
     if (result.success) {
       setStatus("success");
-      setMessage("✓ Резервная копия создана");
+      setMessage(`✓ ${result.message}`);
     } else {
       setStatus("error");
       setMessage(`✗ ${result.message}`);
     }
 
-    setTimeout(() => setStatus("idle"), 5000);
+    setTimeout(() => {
+      setStatus("idle");
+      setMessage("");
+    }, 5000);
   };
 
   // Скачивание файлов (запасной вариант)
@@ -191,6 +198,16 @@ export const JsonExporter = () => {
               <Download className="w-4 h-4" />
               Скачать JSON
             </button>
+
+            {/* Ревизия данных */}
+            <button
+              onClick={() => setShowRevision(true)}
+              className="inline-flex items-center gap-2 px-4 py-1.5 text-sm bg-orange-600 text-white rounded hover:bg-orange-700 transition-colors font-medium"
+              title="Проверить целостность данных"
+            >
+              <AlertCircle className="w-4 h-4" />
+              Ревизия
+            </button>
           </div>
 
           {/* Информация */}
@@ -226,6 +243,8 @@ export const JsonExporter = () => {
           )}
         </div>
       </div>
+      {/* Модальное окно ревизии */}
+      {showRevision && <DataRevision onClose={() => setShowRevision(false)} />}
     </div>
   );
 };

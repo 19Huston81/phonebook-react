@@ -89,3 +89,35 @@ export const saveDataToServer = async (data) => {
     };
   }
 };
+
+/**
+ * Создаёт резервную копию данных на сервере (без изменения самих данных)
+ * @returns {Promise<{success: boolean, message: string}>}
+ */
+export const createBackupOnServer = async () => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/backup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: result.error || "Не удалось создать резервную копию",
+      };
+    }
+
+    return {
+      success: true,
+      message: result.message || "Резервная копия создана",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: `Ошибка соединения с сервером: ${err.message}`,
+    };
+  }
+};

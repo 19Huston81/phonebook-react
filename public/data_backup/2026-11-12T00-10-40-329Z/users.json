@@ -1052,17 +1052,6 @@
     "active": true
   },
   {
-    "id": 143,
-    "department_id": 29,
-    "sort": 40,
-    "position": "Юрисконсульт 2 категории",
-    "fio": "Злобина Валентина Геннадьевна",
-    "phone_local": "13-15",
-    "phone_city": "2-04-72",
-    "email": "zlobina_vg@chukotenergo.ru",
-    "active": true
-  },
-  {
     "id": 144,
     "department_id": 30,
     "sort": 10,
@@ -5501,7 +5490,7 @@
   },
   {
     "department_id": 127,
-    "sort": 0,
+    "sort": 10,
     "fio": null,
     "position": "Начальник смены электростанции (ГЩУ)",
     "phone_local": "33-52",

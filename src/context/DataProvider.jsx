@@ -6,7 +6,11 @@ import {
   useRef,
   useCallback,
 } from "react";
-import { fetchAllData, saveDataToServer } from "../utils/api";
+import {
+  fetchAllData,
+  saveDataToServer,
+  createBackupOnServer,
+} from "../utils/api";
 
 const DataContext = createContext();
 
@@ -151,6 +155,11 @@ export const DataProvider = ({ children }) => {
     return result;
   };
 
+  // Создание резервной копии по требованию
+  const createBackup = async () => {
+    return await createBackupOnServer();
+  };
+
   // CRUD для филиалов
   const addFilial = (filial) => {
     const newId =
@@ -235,6 +244,7 @@ export const DataProvider = ({ children }) => {
     updateUser,
     deleteUser,
     manualSave,
+    createBackup,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

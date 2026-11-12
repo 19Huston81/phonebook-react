@@ -130,17 +130,19 @@ app.post("/api/data", (req, res) => {
  * POST /api/backup — создать резервную копию без изменения данных
  */
 app.post("/api/backup", (req, res) => {
-  try {
-    createBackup();
-    res.json({
-      success: true,
-      message: "Резервная копия создана",
-      timestamp: new Date().toISOString(),
+  const result = createBackup();
+
+  if (!result.success) {
+    return res.status(500).json({
+      error: `Не удалось создать резервную копию: ${result.error}`,
     });
-  } catch (err) {
-    console.error("Ошибка создания резервной копии:", err);
-    res.status(500).json({ error: "Не удалось создать резервную копию" });
   }
+
+  res.json({
+    success: true,
+    message: "Резервная копия создана",
+    timestamp: new Date().toISOString(),
+  });
 });
 
 /**
@@ -152,15 +154,12 @@ function createBackup() {
   const backupSubDir = path.join(backupDir, timestamp);
 
   try {
-    // Создаём папку резервных копий, если её нет
     if (!fs.existsSync(backupDir)) {
       fs.mkdirSync(backupDir, { recursive: true });
     }
 
-    // Создаём подпапку с временной меткой
     fs.mkdirSync(backupSubDir, { recursive: true });
 
-    // Копируем все файлы
     Object.values(FILES).forEach((filename) => {
       const source = path.join(DATA_DIR, filename);
       const target = path.join(backupSubDir, filename);
@@ -170,8 +169,10 @@ function createBackup() {
     });
 
     console.log(`✓ Резервная копия создана: ${backupSubDir}`);
+    return { success: true, path: backupSubDir };
   } catch (err) {
     console.error("Ошибка создания резервной копии:", err.message);
+    return { success: false, error: err.message };
   }
 }
 

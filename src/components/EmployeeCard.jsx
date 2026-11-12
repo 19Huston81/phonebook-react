@@ -8,11 +8,12 @@ import {
   Check,
   User,
 } from "lucide-react";
+import { FavoriteButton } from "./FavoriteButton";
 
 /**
  * Карточка сотрудника (компактный вариант, без внутреннего телефона)
  */
-export const EmployeeCard = ({ user }) => {
+export const EmployeeCard = ({ user, isFavorite, onToggleFavorite }) => {
   const [copied, setCopied] = useState(false);
 
   /**
@@ -90,30 +91,41 @@ export const EmployeeCard = ({ user }) => {
 
   return (
     <div className="border border-gray-400 rounded-lg p-3 bg-gray-100 hover:shadow-md transition-all duration-200 hover:border-blue-300">
-      {/* Заголовок: ФИО и должность */}
-      <div className="mb-2 pb-2 border-b border-gray-100">
-        {user.fio ? (
-          <>
-            <h3 className="font-semibold text-gray-900 text-sm leading-tight">
-              {user.fio}
-            </h3>
-            {user.position && (
-              <p className="text-xs text-gray-500 mt-0.5">{user.position}</p>
-            )}
-          </>
-        ) : (
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-gray-400 flex-shrink-0" />
-            {user.position ? (
-              <span className="text-sm font-medium text-gray-800">
-                {user.position}
-              </span>
-            ) : (
-              <span className="text-sm text-gray-400 italic">
-                Должность не указана
-              </span>
-            )}
-          </div>
+      {/* Заголовок: ФИО и должность + кнопка избранного */}
+      <div className="mb-2 pb-2 border-b border-gray-100 flex items-start gap-2">
+        <div className="flex-1 min-w-0">
+          {user.fio ? (
+            <>
+              <h3 className="font-semibold text-gray-900 text-sm leading-tight">
+                {user.fio}
+              </h3>
+              {user.position && (
+                <p className="text-xs text-gray-500 mt-0.5">{user.position}</p>
+              )}
+            </>
+          ) : (
+            <div className="flex items-center gap-2">
+              <User className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              {user.position ? (
+                <span className="text-sm font-medium text-gray-800">
+                  {user.position}
+                </span>
+              ) : (
+                <span className="text-sm text-gray-400 italic">
+                  Должность не указана
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Кнопка избранного */}
+        {onToggleFavorite && (
+          <FavoriteButton
+            isFavorite={isFavorite}
+            onToggle={() => onToggleFavorite(user.id)}
+            size="sm"
+          />
         )}
       </div>
 

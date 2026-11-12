@@ -5,6 +5,11 @@ import { useData } from "../context/DataProvider";
 import { SearchBar } from "../components/SearchBar";
 import { FilialAccordion } from "../components/FilialAccordion";
 import { SearchResults } from "../components/SearchResults";
+import { ScrollToTopButton } from "../components/ScrollToTopButton";
+import { useViewMode } from "../hooks/useViewMode";
+import { ViewSwitcher } from "../components/ViewSwitcher";
+import { useFavorites } from "../hooks/useFavorites";
+import { FavoritesBlock } from "../components/FavoritesBlock";
 
 /**
  * Форматирование даты на русском языке
@@ -60,6 +65,9 @@ export default function PublicPage() {
   const { loading, error, refetch } = useData();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentTime, setCurrentTime] = useState(new Date());
+  const { viewMode, setViewMode } = useViewMode();
+  const { favoriteIds, toggleFavorite, removeFavorite, isFavorite } =
+    useFavorites();
 
   // Обновляем время каждую секунду
   useEffect(() => {
@@ -146,18 +154,40 @@ export default function PublicPage() {
 
       {/* Основной контент */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Поиск */}
-        <div className="mb-6">
-          <SearchBar onSearch={setSearchQuery} />
+        {/* Избранные контакты */}
+        <FavoritesBlock
+          favoriteIds={favoriteIds}
+          onRemoveFavorite={removeFavorite}
+          viewMode={viewMode}
+        />
+
+        {/* Поиск и переключатель вида */}
+        <div className="mb-6 flex items-center gap-3 flex-wrap">
+          <div className="flex-1 min-w-[200px]">
+            <SearchBar onSearch={setSearchQuery} />
+          </div>
+          <ViewSwitcher viewMode={viewMode} onViewModeChange={setViewMode} />
         </div>
 
         {/* Результаты поиска или аккордеон */}
         {isSearching ? (
-          <SearchResults query={searchQuery} />
+          <SearchResults
+            query={searchQuery}
+            viewMode={viewMode}
+            isFavorite={isFavorite}
+            onToggleFavorite={toggleFavorite}
+          />
         ) : (
-          <FilialAccordion />
+          <FilialAccordion
+            viewMode={viewMode}
+            isFavorite={isFavorite}
+            onToggleFavorite={toggleFavorite}
+          />
         )}
       </main>
+
+      {/* Кнопка "Наверх" */}
+      <ScrollToTopButton />
 
       {/* Подвал */}
       <footer className="bg-white border-t border-gray-200 mt-12">
