@@ -4,6 +4,7 @@ import { buildSearchResults } from "../utils/search";
 import { EmployeeCard } from "./EmployeeCard";
 import { EmployeeTableRow } from "./EmployeeTableRow";
 import { EmployeeCompactRow } from "./EmployeeCompactRow";
+import { highlightText } from "../utils/highlight";
 
 /**
  * Результаты поиска с группировкой по иерархии
@@ -98,13 +99,15 @@ export const SearchResults = ({
                         className="hover:bg-blue-50/50 dark:hover:bg-blue-900/20 border-b border-gray-100 dark:border-gray-700 transition-colors"
                       >
                         <td className="px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400">
-                          {user.department.name}
+                          {highlightText(user.department.name, query)}
                         </td>
                         <td className="px-3 py-2.5 text-sm font-medium text-gray-900 dark:text-gray-100">
-                          {user.fio || "—"}
+                          {user.fio ? highlightText(user.fio, query) : "—"}
                         </td>
                         <td className="px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400">
-                          {user.position || "—"}
+                          {user.position
+                            ? highlightText(user.position, query)
+                            : "—"}
                         </td>
                         <td className="px-3 py-2.5 text-center text-sm text-gray-800 dark:text-gray-200">
                           {user.phone_local || (
@@ -119,7 +122,7 @@ export const SearchResults = ({
                               href={`tel:${user.phone_mobile.replace(/[\s()-]/g, "")}`}
                               className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
                             >
-                              {user.phone_mobile}
+                              {highlightText(user.phone_mobile, query)}
                             </a>
                           ) : (
                             <span className="text-gray-300 dark:text-gray-600">
@@ -130,7 +133,7 @@ export const SearchResults = ({
                         <td className="px-3 py-2.5 text-sm">
                           {user.email ? (
                             <span className="text-blue-600 dark:text-blue-400">
-                              {user.email}
+                              {highlightText(user.email, query)}
                             </span>
                           ) : (
                             <span className="text-gray-300 dark:text-gray-600">
@@ -148,12 +151,13 @@ export const SearchResults = ({
                 {group.users.map((user) => (
                   <div key={user.id}>
                     <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">
-                      {user.department.name}
+                      {highlightText(user.department.name, query)}
                     </div>
                     <EmployeeCompactRow
                       user={user}
                       isFavorite={isFavorite ? isFavorite(user.id) : false}
                       onToggleFavorite={onToggleFavorite}
+                      searchQuery={query}
                     />
                   </div>
                 ))}
@@ -163,12 +167,13 @@ export const SearchResults = ({
                 {group.users.map((user) => (
                   <div key={user.id}>
                     <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">
-                      {user.department.name}
+                      {highlightText(user.department.name, query)}
                     </div>
                     <EmployeeCard
                       user={user}
                       isFavorite={isFavorite ? isFavorite(user.id) : false}
                       onToggleFavorite={onToggleFavorite}
+                      searchQuery={query}
                     />
                   </div>
                 ))}

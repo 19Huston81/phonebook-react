@@ -9,11 +9,17 @@ import {
   User,
 } from "lucide-react";
 import { FavoriteButton } from "./FavoriteButton";
+import { highlightText } from "../utils/highlight";
 
 /**
  * Карточка сотрудника (компактный вариант, без внутреннего телефона)
  */
-export const EmployeeCard = ({ user, isFavorite, onToggleFavorite }) => {
+export const EmployeeCard = ({
+  user,
+  isFavorite,
+  onToggleFavorite,
+  searchQuery,
+}) => {
   const [copied, setCopied] = useState(false);
 
   /**
@@ -77,7 +83,7 @@ export const EmployeeCard = ({ user, isFavorite, onToggleFavorite }) => {
             className="text-blue-600 dark:text-blue-400 hover:underline font-medium flex items-center gap-1"
             title="Нажмите, чтобы скопировать"
           >
-            {value}
+            {searchQuery ? highlightText(value, searchQuery) : value}
             {copied ? (
               <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
             ) : (
@@ -85,7 +91,9 @@ export const EmployeeCard = ({ user, isFavorite, onToggleFavorite }) => {
             )}
           </button>
         ) : (
-          <span className="font-medium">{value}</span>
+          <span className="font-medium">
+            {searchQuery ? highlightText(value, searchQuery) : value}
+          </span>
         )}
       </div>
     );
@@ -99,11 +107,13 @@ export const EmployeeCard = ({ user, isFavorite, onToggleFavorite }) => {
           {user.fio ? (
             <>
               <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm leading-tight">
-                {user.fio}
+                {searchQuery ? highlightText(user.fio, searchQuery) : user.fio}
               </h3>
               {user.position && (
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  {user.position}
+                  {searchQuery
+                    ? highlightText(user.position, searchQuery)
+                    : user.position}
                 </p>
               )}
             </>

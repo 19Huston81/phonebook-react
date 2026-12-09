@@ -1,11 +1,17 @@
 import { Mail, Smartphone, Building2, Check } from "lucide-react";
 import { useState } from "react";
 import { FavoriteButton } from "./FavoriteButton";
+import { highlightText } from "../utils/highlight";
 
 /**
  * Строка таблицы для режима "Таблица"
  */
-export const EmployeeTableRow = ({ user, isFavorite, onToggleFavorite }) => {
+export const EmployeeTableRow = ({
+  user,
+  isFavorite,
+  onToggleFavorite,
+  searchQuery,
+}) => {
   const [copied, setCopied] = useState(false);
 
   const copyToClipboard = async (text) => {
@@ -41,7 +47,9 @@ export const EmployeeTableRow = ({ user, isFavorite, onToggleFavorite }) => {
       <td className="px-3 py-2.5">
         <div className="flex items-center gap-2">
           <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-            {user.fio || "—"}
+            {searchQuery && user.fio
+              ? highlightText(user.fio, searchQuery)
+              : user.fio || "—"}
           </div>
           {onToggleFavorite && (
             <FavoriteButton
@@ -55,7 +63,9 @@ export const EmployeeTableRow = ({ user, isFavorite, onToggleFavorite }) => {
 
       {/* Должность */}
       <td className="px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400">
-        {user.position || "—"}
+        {searchQuery && user.position
+          ? highlightText(user.position, searchQuery)
+          : user.position || "—"}
       </td>
 
       {/* Местный */}
@@ -78,7 +88,9 @@ export const EmployeeTableRow = ({ user, isFavorite, onToggleFavorite }) => {
             className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium"
           >
             <Smartphone className="w-3 h-3" />
-            {user.phone_mobile}
+            {searchQuery
+              ? highlightText(user.phone_mobile, searchQuery)
+              : user.phone_mobile}
           </a>
         ) : (
           <span className="text-gray-300 dark:text-gray-600">—</span>
@@ -94,7 +106,7 @@ export const EmployeeTableRow = ({ user, isFavorite, onToggleFavorite }) => {
             title="Нажмите, чтобы скопировать"
           >
             <Mail className="w-3 h-3" />
-            {user.email}
+            {searchQuery ? highlightText(user.email, searchQuery) : user.email}
             {copied && (
               <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
             )}

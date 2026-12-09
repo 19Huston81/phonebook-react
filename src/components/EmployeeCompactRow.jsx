@@ -1,11 +1,17 @@
 import { Mail, Smartphone, Building2, Check } from "lucide-react";
 import { useState } from "react";
 import { FavoriteButton } from "./FavoriteButton";
+import { highlightText } from "../utils/highlight";
 
 /**
  * Компактная строка для режима "Список"
  */
-export const EmployeeCompactRow = ({ user, isFavorite, onToggleFavorite }) => {
+export const EmployeeCompactRow = ({
+  user,
+  isFavorite,
+  onToggleFavorite,
+  searchQuery,
+}) => {
   const [copied, setCopied] = useState(false);
 
   const copyToClipboard = async (text) => {
@@ -41,11 +47,15 @@ export const EmployeeCompactRow = ({ user, isFavorite, onToggleFavorite }) => {
       <div className="flex-1 min-w-0 flex items-center gap-2">
         <div className="flex-1 min-w-0">
           <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-            {user.fio || "—"}
+            {searchQuery && user.fio
+              ? highlightText(user.fio, searchQuery)
+              : user.fio || "—"}
           </div>
           {user.position && (
             <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-              {user.position}
+              {searchQuery
+                ? highlightText(user.position, searchQuery)
+                : user.position}
             </div>
           )}
         </div>
@@ -63,7 +73,9 @@ export const EmployeeCompactRow = ({ user, isFavorite, onToggleFavorite }) => {
         {user.phone_local && (
           <span className="inline-flex items-center gap-1 text-gray-700 dark:text-gray-300">
             <Building2 className="w-3 h-3 text-gray-400 dark:text-gray-500" />
-            {user.phone_local}
+            {searchQuery
+              ? highlightText(user.phone_local, searchQuery)
+              : user.phone_local}
           </span>
         )}
 
@@ -73,7 +85,9 @@ export const EmployeeCompactRow = ({ user, isFavorite, onToggleFavorite }) => {
             className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-medium"
           >
             <Smartphone className="w-3 h-3" />
-            {user.phone_mobile}
+            {searchQuery
+              ? highlightText(user.phone_mobile, searchQuery)
+              : user.phone_mobile}
           </a>
         )}
 
@@ -84,7 +98,7 @@ export const EmployeeCompactRow = ({ user, isFavorite, onToggleFavorite }) => {
             title="Нажмите, чтобы скопировать"
           >
             <Mail className="w-3 h-3" />
-            {user.email}
+            {searchQuery ? highlightText(user.email, searchQuery) : user.email}
             {copied && (
               <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
             )}

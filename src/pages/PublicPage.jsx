@@ -131,9 +131,14 @@ export default function PublicPage() {
                   e.target.style.display = "none";
                 }}
               />
-              <h1 className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                Телефонный справочник
-              </h1>
+              <div>
+                <h1 className="text-2xl font-bold text-blue-600 dark:text-blue-400 leading-tight">
+                  Телефонный справочник
+                </h1>
+                <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                  АО "Чукотэнерго"
+                </p>
+              </div>
             </div>
 
             {/* Правая часть: дата/время, ссылка на админку и тема */}

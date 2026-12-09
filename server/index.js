@@ -70,6 +70,15 @@ app.get("/api/health", (req, res) => {
  */
 app.get("/api/data", (req, res) => {
   try {
+    // Запрещаем кэширование API-ответов
+    res.setHeader(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate",
+    );
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    res.setHeader("Surrogate-Control", "no-store");
+
     const filials = readJsonFile(FILES.filials, []);
     const departments = readJsonFile(FILES.departments, []);
     const users = readJsonFile(FILES.users, []);
