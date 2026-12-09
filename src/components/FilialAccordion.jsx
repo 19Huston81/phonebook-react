@@ -60,9 +60,9 @@ export const FilialAccordion = ({
       return;
     }
 
-    const STICKY_HEIGHT = 60; // высота липкого блока
-    const SHOW_OFFSET = 10; // дополнительный отступ для показа
-    const HIDE_OFFSET = 30; // дополнительный отступ для скрытия (гистерезис)
+    const STICKY_HEIGHT = 60;
+    const SHOW_OFFSET = 10;
+    const HIDE_OFFSET = 30;
 
     const handleScroll = () => {
       const deptElement = deptRefs.current[openDeptId];
@@ -75,15 +75,11 @@ export const FilialAccordion = ({
 
       setShowStickyHeader((prev) => {
         if (prev) {
-          // Если блок уже показан — скрываем только когда заголовок
-          // вернулся достаточно далеко вниз (гистерезис)
           const shouldHide =
             rect.top > STICKY_HEIGHT + HIDE_OFFSET ||
             rect.bottom < STICKY_HEIGHT;
           return !shouldHide;
         } else {
-          // Если блок скрыт — показываем когда заголовок ушёл вверх
-          // с небольшим запасом (чтобы не дребезжал на границе)
           const shouldShow =
             rect.top < STICKY_HEIGHT - SHOW_OFFSET &&
             rect.bottom > STICKY_HEIGHT + SHOW_OFFSET;
@@ -103,7 +99,6 @@ export const FilialAccordion = ({
     };
   }, [openDeptId]);
 
-  // 🎯 Вычисляем текст для липкого заголовка
   const activeFilial = filials.find((f) => f.id === openFilialId);
   const activeDept = openDeptId
     ? departments.find((d) => d.id === openDeptId)
@@ -130,9 +125,7 @@ export const FilialAccordion = ({
           <div className="flex items-center gap-2">
             <Navigation className="w-4 h-4 flex-shrink-0 animate-pulse" />
 
-            {/* Хлебные крошки */}
             <div className="flex items-center gap-2 flex-1 min-w-0 text-sm">
-              {/* Филиал (кликабельный) */}
               {activeFilial && (
                 <>
                   <button
@@ -146,14 +139,12 @@ export const FilialAccordion = ({
                     <span className="truncate">{activeFilial.name}</span>
                   </button>
 
-                  {/* Разделитель */}
                   {activeDept && (
                     <ChevronRight className="w-4 h-4 flex-shrink-0 opacity-60" />
                   )}
                 </>
               )}
 
-              {/* Отдел (текущий уровень — не кликабельный) */}
               {activeDept && (
                 <div className="flex items-center gap-1.5 px-2 py-1 font-semibold truncate">
                   <Users className="w-3.5 h-3.5 flex-shrink-0" />
@@ -162,7 +153,6 @@ export const FilialAccordion = ({
               )}
             </div>
 
-            {/* Кнопка закрытия */}
             <button
               onClick={() => {
                 if (openDeptId) {
@@ -195,14 +185,14 @@ export const FilialAccordion = ({
           <div
             key={filial.id}
             ref={(el) => (filialRefs.current[filial.id] = el)}
-            className="border border-gray-200 rounded-lg overflow-hidden bg-white"
+            className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-800 transition-colors duration-200"
           >
             <button
               onClick={() => toggleFilial(filial.id)}
               className={`w-full flex items-center gap-3 p-3 transition-colors text-left ${
                 isFilialOpen
                   ? "bg-blue-600 text-white"
-                  : "bg-gray-50 hover:bg-gray-100 text-gray-900"
+                  : "bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-gray-100"
               }`}
             >
               {isFilialOpen ? (
@@ -217,10 +207,10 @@ export const FilialAccordion = ({
             </button>
 
             {isFilialOpen && (
-              <div className="p-4 bg-white border-t border-gray-100">
+              <div className="p-4 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700 transition-colors duration-200">
                 {filial.intro && (
                   <div
-                    className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 text-sm text-gray-700 rounded"
+                    className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 text-sm text-gray-700 dark:text-gray-200 rounded"
                     dangerouslySetInnerHTML={{ __html: filial.intro }}
                   />
                 )}
@@ -248,14 +238,14 @@ export const FilialAccordion = ({
                       <div
                         key={parentDept.id}
                         ref={(el) => (deptRefs.current[parentDept.id] = el)}
-                        className="border border-gray-200 rounded-lg overflow-hidden"
+                        className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-800 transition-colors duration-200"
                       >
                         <button
                           onClick={() => toggleDepartment(parentDept.id)}
                           className={`w-full flex items-center gap-2 px-4 py-3 transition-colors text-left ${
                             isDeptOpen
-                              ? "bg-blue-50 text-blue-900"
-                              : "bg-gray-50 hover:bg-gray-100 text-gray-900"
+                              ? "bg-blue-50 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100"
+                              : "bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100"
                           }`}
                         >
                           {isDeptOpen ? (
@@ -263,27 +253,23 @@ export const FilialAccordion = ({
                           ) : (
                             <ChevronRight className="w-4 h-4 flex-shrink-0" />
                           )}
-                          <Users className="w-4 h-4 flex-shrink-0 text-blue-600" />
+                          <Users className="w-4 h-4 flex-shrink-0 text-blue-600 dark:text-blue-400" />
                           <span className="font-semibold text-sm flex-1">
                             {parentDept.name}
                           </span>
                         </button>
 
                         {isDeptOpen && (
-                          <div className="p-4 bg-white border-t border-gray-100">
-                            {/* Описание отдела (аналогично филиалам) */}
+                          <div className="p-4 bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 transition-colors duration-200">
                             {parentDept.intro && (
                               <div
-                                className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 text-sm text-gray-700 rounded"
+                                className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 text-sm text-gray-700 dark:text-gray-200 rounded"
                                 dangerouslySetInnerHTML={{
                                   __html: parentDept.intro,
                                 }}
                               />
                             )}
 
-                            {/* Собираем сотрудников:
-                            - Прямые сотрудники родительского отдела
-                            - Сотрудники подотделов без имени (объединяются) */}
                             {(() => {
                               const directUsers = users.filter(
                                 (u) =>
@@ -305,26 +291,25 @@ export const FilialAccordion = ({
                                 ...usersFromNamelessChildren,
                               ].sort((a, b) => a.sort - b.sort);
 
-                              // Рендер в зависимости от режима просмотра
                               if (viewMode === "table") {
                                 return (
                                   <div className="overflow-x-auto mb-3">
                                     <table className="w-full">
-                                      <thead className="bg-gray-50 border-b border-gray-200">
+                                      <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-600">
                                         <tr>
-                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                             ФИО
                                           </th>
-                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                             Должность
                                           </th>
-                                          <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase w-20">
-                                            Местный
+                                          <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase w-20">
+                                            Внутренний
                                           </th>
-                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                             Мобильный
                                           </th>
-                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                             Email
                                           </th>
                                         </tr>
@@ -332,6 +317,7 @@ export const FilialAccordion = ({
                                       <tbody>
                                         {mergedUsers.map((user) => (
                                           <EmployeeTableRow
+                                            key={user.id}
                                             user={user}
                                             isFavorite={
                                               isFavorite
@@ -349,9 +335,10 @@ export const FilialAccordion = ({
 
                               if (viewMode === "compact") {
                                 return (
-                                  <div className="border border-gray-200 rounded-lg overflow-hidden mb-3">
+                                  <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden mb-3">
                                     {mergedUsers.map((user) => (
                                       <EmployeeCompactRow
+                                        key={user.id}
                                         user={user}
                                         isFavorite={
                                           isFavorite
@@ -365,7 +352,6 @@ export const FilialAccordion = ({
                                 );
                               }
 
-                              // По умолчанию — карточки
                               return mergedUsers.map((user) => (
                                 <div key={user.id} className="mb-2">
                                   <EmployeeCard
@@ -379,9 +365,7 @@ export const FilialAccordion = ({
                               ));
                             })()}
 
-                            {/* Отображаем только подотделы С ИМЕНЕМ */}
                             {childDepartments.map((childDept) => {
-                              // Пропускаем подотделы без имени (их сотрудники уже показаны выше)
                               if (!childDept.name) return null;
 
                               const childUsers = users
@@ -392,20 +376,19 @@ export const FilialAccordion = ({
                                 )
                                 .sort((a, b) => a.sort - b.sort);
 
-                              // Пропускаем пустые подотделы
                               if (childUsers.length === 0) return null;
 
                               return (
                                 <div
                                   key={childDept.id}
-                                  className="mt-4 border-l-2 border-blue-300 pl-3"
+                                  className="mt-4 border-l-2 border-blue-300 dark:border-blue-700 pl-3"
                                 >
-                                  <h4 className="font-bold text-blue-600 mb-1.5 text-sm">
+                                  <h4 className="font-bold text-blue-600 dark:text-blue-400 mb-1.5 text-sm">
                                     {childDept.name}
                                   </h4>
                                   {childDept.intro && (
                                     <div
-                                      className="text-xs text-gray-600 mb-2 leading-snug"
+                                      className="text-xs text-gray-600 dark:text-gray-400 mb-2 leading-snug"
                                       dangerouslySetInnerHTML={{
                                         __html: childDept.intro,
                                       }}
@@ -414,21 +397,21 @@ export const FilialAccordion = ({
                                   {viewMode === "table" ? (
                                     <div className="overflow-x-auto">
                                       <table className="w-full">
-                                        <thead className="bg-gray-50 border-b border-gray-200">
+                                        <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-600">
                                           <tr>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                               ФИО
                                             </th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                               Должность
                                             </th>
-                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase w-20">
-                                              Местный
+                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase w-20">
+                                              Внутренний
                                             </th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                               Мобильный
                                             </th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                                               Email
                                             </th>
                                           </tr>
@@ -436,6 +419,7 @@ export const FilialAccordion = ({
                                         <tbody>
                                           {childUsers.map((user) => (
                                             <EmployeeTableRow
+                                              key={user.id}
                                               user={user}
                                               isFavorite={
                                                 isFavorite
@@ -451,9 +435,10 @@ export const FilialAccordion = ({
                                       </table>
                                     </div>
                                   ) : viewMode === "compact" ? (
-                                    <div className="border border-gray-200 rounded-lg overflow-hidden">
+                                    <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                                       {childUsers.map((user) => (
                                         <EmployeeCompactRow
+                                          key={user.id}
                                           user={user}
                                           isFavorite={
                                             isFavorite
@@ -468,6 +453,7 @@ export const FilialAccordion = ({
                                     <div className="space-y-2">
                                       {childUsers.map((user) => (
                                         <EmployeeCard
+                                          key={user.id}
                                           user={user}
                                           isFavorite={
                                             isFavorite

@@ -10,6 +10,8 @@ import { useViewMode } from "../hooks/useViewMode";
 import { ViewSwitcher } from "../components/ViewSwitcher";
 import { useFavorites } from "../hooks/useFavorites";
 import { FavoritesBlock } from "../components/FavoritesBlock";
+import { AnnouncementsBlock } from "../components/AnnouncementsBlock";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 /**
  * Форматирование даты на русском языке
@@ -80,10 +82,12 @@ export default function PublicPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 transition-colors duration-200">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Загрузка данных...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">
+            Загрузка данных...
+          </p>
         </div>
       </div>
     );
@@ -91,13 +95,13 @@ export default function PublicPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 transition-colors duration-200">
         <div className="text-center max-w-md">
           <div className="text-red-500 text-6xl mb-4">⚠️</div>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">
             Ошибка загрузки
           </h2>
-          <p className="text-gray-600 mb-4">{error}</p>
+          <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
           <button
             onClick={refetch}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -112,9 +116,9 @@ export default function PublicPage() {
   const isSearching = searchQuery.trim().length >= 2;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-200">
       {/* Шапка */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-800 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             {/* Левая часть: логотип и название */}
@@ -127,26 +131,31 @@ export default function PublicPage() {
                   e.target.style.display = "none";
                 }}
               />
-              <h1 className="text-2xl font-bold text-blue-600">
+              <h1 className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                 Телефонный справочник
               </h1>
             </div>
 
-            {/* Правая часть: дата/время и ссылка на админку */}
+            {/* Правая часть: дата/время, ссылка на админку и тема */}
             <div className="text-right">
-              <div className="text-sm font-medium text-gray-700">
+              <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 {formatRussianDate(currentTime)}
               </div>
-              <div className="text-lg font-semibold text-blue-600">
+              <div className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                 {formatTime(currentTime)}
               </div>
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors mt-1"
-              >
-                <Settings className="w-3 h-3" />
-                Админ-панель
-              </Link>
+
+              {/* Строка с админкой и переключателем темы */}
+              <div className="flex items-center justify-end gap-3 mt-1">
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  <Settings className="w-3 h-3" />
+                  Админ-панель
+                </Link>
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </div>
@@ -154,6 +163,9 @@ export default function PublicPage() {
 
       {/* Основной контент */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Объявления */}
+        <AnnouncementsBlock />
+
         {/* Избранные контакты */}
         <FavoritesBlock
           favoriteIds={favoriteIds}
@@ -190,10 +202,10 @@ export default function PublicPage() {
       <ScrollToTopButton />
 
       {/* Подвал */}
-      <footer className="bg-white border-t border-gray-200 mt-12">
+      <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-12 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <p className="text-center text-gray-500 text-sm">
-            Телефонный справочник © {new Date().getFullYear()}
+          <p className="text-center text-gray-500 dark:text-gray-400 text-sm">
+            АО "Чукотэнерго". Телефонный справочник © {new Date().getFullYear()}
           </p>
         </div>
       </footer>

@@ -1,4 +1,4 @@
-import { Building, Users, UserCog } from "lucide-react";
+import { Building, Users, UserCog, Megaphone } from "lucide-react";
 import { SaveStatusIndicator } from "./SaveStatusIndicator";
 
 /**
@@ -9,6 +9,7 @@ export const AdminTabs = ({ activeTab, onTabChange }) => {
     { id: "filials", label: "Филиалы", icon: Building },
     { id: "departments", label: "Отделы", icon: Users },
     { id: "users", label: "Сотрудники", icon: UserCog },
+    { id: "announcements", label: "Объявления", icon: Megaphone },
   ];
 
   return (

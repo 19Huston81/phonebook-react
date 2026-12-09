@@ -19,7 +19,7 @@ export const matchesSearch = (user, normalizedQuery) => {
   const fieldsToSearch = [
     user.fio, // ФИО
     user.position, // Должность
-    user.phone_local, // Местный номер
+    user.phone_local, // Внутренний номер
     user.phone_mobile, // Мобильный номер
     user.email, // E-mail
   ];

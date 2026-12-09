@@ -11,7 +11,7 @@ export const ViewSwitcher = ({ viewMode, onViewModeChange }) => {
   ];
 
   return (
-    <div className="inline-flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1 shadow-sm">
+    <div className="inline-flex items-center gap-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-1 shadow-sm transition-colors duration-200">
       {modes.map((mode) => {
         const Icon = mode.icon;
         const isActive = viewMode === mode.id;
@@ -20,10 +20,10 @@ export const ViewSwitcher = ({ viewMode, onViewModeChange }) => {
           <button
             key={mode.id}
             onClick={() => onViewModeChange(mode.id)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-200 ${
               isActive
-                ? "bg-blue-600 text-white shadow-sm"
-                : "text-gray-600 hover:bg-gray-100"
+                ? "bg-blue-600 text-white shadow-sm dark:bg-blue-600"
+                : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
             }`}
             title={mode.label}
           >

@@ -61,6 +61,7 @@ C:\inetpub\wwwroot\sprav\
 ├── index.html
 ├── assets\
 ├── data\
+│   ├── announcements.json
 │   ├── filials.json
 │   ├── departments.json
 │   └── users.json

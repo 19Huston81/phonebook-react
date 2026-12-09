@@ -19,6 +19,7 @@ const FILES = {
   filials: "filials.json",
   departments: "departments.json",
   users: "users.json",
+  announcements: "announcements.json",
 };
 
 // Middleware
@@ -69,20 +70,15 @@ app.get("/api/health", (req, res) => {
  */
 app.get("/api/data", (req, res) => {
   try {
-    const filials = readJsonFile(FILES.filials);
-    const departments = readJsonFile(FILES.departments);
-    const users = readJsonFile(FILES.users);
+    const filials = readJsonFile(FILES.filials, []);
+    const departments = readJsonFile(FILES.departments, []);
+    const users = readJsonFile(FILES.users, []);
+    const announcements = readJsonFile(FILES.announcements, []);
 
-    if (!filials || !departments || !users) {
-      return res.status(500).json({
-        error: "Ошибка чтения данных с сервера",
-      });
-    }
-
-    res.json({ filials, departments, users });
+    res.json({ filials, departments, users, announcements });
   } catch (err) {
-    console.error("Ошибка получения данных:", err);
-    res.status(500).json({ error: "Внутренняя ошибка сервера" });
+    console.error("Ошибка чтения данных:", err);
+    res.status(500).json({ error: "Ошибка чтения данных" });
   }
 });
 
@@ -91,33 +87,33 @@ app.get("/api/data", (req, res) => {
  */
 app.post("/api/data", (req, res) => {
   try {
-    const { filials, departments, users } = req.body;
+    const { filials, departments, users, announcements } = req.body;
 
-    // Валидация
     if (
       !Array.isArray(filials) ||
       !Array.isArray(departments) ||
       !Array.isArray(users)
     ) {
       return res.status(400).json({
-        error:
-          "Неверный формат данных. Ожидается: { filials: [], departments: [], users: [] }",
+        error: "Неверный формат данных",
       });
     }
 
-    // Записываем файлы (без автоматической резервной копии)
+    // announcements может отсутствовать (для обратной совместимости)
+    const announcementsData = Array.isArray(announcements) ? announcements : [];
+
     const success1 = writeJsonFile(FILES.filials, filials);
     const success2 = writeJsonFile(FILES.departments, departments);
     const success3 = writeJsonFile(FILES.users, users);
+    const success4 = writeJsonFile(FILES.announcements, announcementsData);
 
-    if (!success1 || !success2 || !success3) {
+    if (!success1 || !success2 || !success3 || !success4) {
       return res.status(500).json({ error: "Ошибка записи файлов" });
     }
 
     res.json({
       success: true,
       message: "Данные успешно сохранены",
-      savedFiles: Object.values(FILES),
       timestamp: new Date().toISOString(),
     });
   } catch (err) {

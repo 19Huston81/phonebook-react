@@ -21,6 +21,7 @@ export const DataProvider = ({ children }) => {
   const [filials, setFilials] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [users, setUsers] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dataSource, setDataSource] = useState("server");
@@ -30,6 +31,14 @@ export const DataProvider = ({ children }) => {
   const [lastSavedAt, setLastSavedAt] = useState(null);
   const saveTimerRef = useRef(null);
   const isInitialLoadRef = useRef(true);
+
+  // Ref для хранения актуальных данных (гарантирует отсутствие stale closures в setTimeout)
+  const dataRef = useRef({
+    filials: [],
+    departments: [],
+    users: [],
+    announcements: [],
+  });
 
   useEffect(() => {
     loadData();
@@ -46,6 +55,16 @@ export const DataProvider = ({ children }) => {
         setFilials(serverData.filials);
         setDepartments(serverData.departments);
         setUsers(serverData.users);
+        setAnnouncements(serverData.announcements || []);
+
+        // Синхронно обновляем ref
+        dataRef.current = {
+          filials: serverData.filials,
+          departments: serverData.departments,
+          users: serverData.users,
+          announcements: serverData.announcements || [],
+        };
+
         setDataSource("server");
         console.log("✓ Данные загружены с сервера");
       } else {
@@ -58,7 +77,6 @@ export const DataProvider = ({ children }) => {
       setError("Не удалось загрузить данные справочника");
     } finally {
       setLoading(false);
-      // Отмечаем, что начальная загрузка завершена
       setTimeout(() => {
         isInitialLoadRef.current = false;
       }, 100);
@@ -66,11 +84,16 @@ export const DataProvider = ({ children }) => {
   };
 
   const loadStaticData = async () => {
-    const [filialsRes, departmentsRes, usersRes] = await Promise.all([
-      fetch("/data/filials.json"),
-      fetch("/data/departments.json"),
-      fetch("/data/users.json"),
-    ]);
+    const [filialsRes, departmentsRes, usersRes, announcementsRes] =
+      await Promise.all([
+        fetch("/data/filials.json"),
+        fetch("/data/departments.json"),
+        fetch("/data/users.json"),
+        fetch("/data/announcements.json").catch(() => ({
+          ok: true,
+          json: () => Promise.resolve([]),
+        })),
+      ]);
 
     if (!filialsRes.ok || !departmentsRes.ok || !usersRes.ok) {
       throw new Error("Ошибка загрузки статических данных");
@@ -82,29 +105,38 @@ export const DataProvider = ({ children }) => {
       usersRes.json(),
     ]);
 
+    const announcementsData = announcementsRes.ok
+      ? await announcementsRes.json()
+      : [];
+
     setFilials(filialsData);
     setDepartments(departmentsData);
     setUsers(usersData);
+    setAnnouncements(announcementsData);
+
+    // Синхронно обновляем ref
+    dataRef.current = {
+      filials: filialsData,
+      departments: departmentsData,
+      users: usersData,
+      announcements: announcementsData,
+    };
   };
 
   // ===== Автосохранение с debounce =====
   const triggerAutoSave = useCallback(() => {
-    // Не сохраняем при начальной загрузке
     if (isInitialLoadRef.current) return;
-
-    // Сохраняем только если данные загружены с сервера
     if (dataSource !== "server") return;
 
-    // Сбрасываем предыдущий таймер
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
     }
 
-    // Устанавливаем новый таймер на 1.5 секунды
     saveTimerRef.current = setTimeout(async () => {
       setSaveStatus("saving");
 
-      const result = await saveDataToServer({ filials, departments, users });
+      // ИСПОЛЬЗУЕМ dataRef.current, чтобы получить самые свежие данные
+      const result = await saveDataToServer(dataRef.current);
 
       if (result.success) {
         setSaveStatus("saved");
@@ -115,19 +147,16 @@ export const DataProvider = ({ children }) => {
         console.error("✗ Ошибка автосохранения:", result.message);
       }
 
-      // Сбрасываем статус через 3 секунды
       setTimeout(() => {
         setSaveStatus("idle");
       }, 3000);
     }, 1500);
-  }, [filials, departments, users, dataSource]);
+  }, [dataSource]); // Зависимости уменьшены, так как мы читаем из ref
 
-  // Следим за изменениями данных и запускаем автосохранение
   useEffect(() => {
     triggerAutoSave();
-  }, [filials, departments, users]);
+  }, [filials, departments, users, announcements, dataSource]);
 
-  // Очистка таймера при размонтировании
   useEffect(() => {
     return () => {
       if (saveTimerRef.current) {
@@ -139,7 +168,9 @@ export const DataProvider = ({ children }) => {
   // Ручное сохранение (для кнопки "Резервная копия")
   const manualSave = async () => {
     setSaveStatus("saving");
-    const result = await saveDataToServer({ filials, departments, users });
+
+    // ИСПОЛЬЗУЕМ dataRef.current
+    const result = await saveDataToServer(dataRef.current);
 
     if (result.success) {
       setSaveStatus("saved");
@@ -155,66 +186,112 @@ export const DataProvider = ({ children }) => {
     return result;
   };
 
-  // Создание резервной копии по требованию
   const createBackup = async () => {
     return await createBackupOnServer();
   };
 
-  // CRUD для филиалов
+  // ===== CRUD для филиалов =====
   const addFilial = (filial) => {
     const newId =
       filials.length > 0 ? Math.max(...filials.map((f) => f.id)) + 1 : 1;
     const newFilial = { ...filial, id: newId };
-    setFilials([...filials, newFilial]);
+    const newData = [...filials, newFilial];
+    setFilials(newData);
+    dataRef.current.filials = newData;
     return newFilial;
   };
 
   const updateFilial = (id, updatedData) => {
-    setFilials(
-      filials.map((f) => (f.id === id ? { ...f, ...updatedData } : f)),
+    const newData = filials.map((f) =>
+      f.id === id ? { ...f, ...updatedData } : f,
     );
+    setFilials(newData);
+    dataRef.current.filials = newData;
   };
 
   const deleteFilial = (id) => {
-    setFilials(filials.filter((f) => f.id !== id));
+    const newData = filials.filter((f) => f.id !== id);
+    setFilials(newData);
+    dataRef.current.filials = newData;
   };
 
-  // CRUD для отделов
+  // ===== CRUD для отделов =====
   const addDepartment = (department) => {
     const newId =
       departments.length > 0
         ? Math.max(...departments.map((d) => d.id)) + 1
         : 1;
     const newDepartment = { ...department, id: newId };
-    setDepartments([...departments, newDepartment]);
+    const newData = [...departments, newDepartment];
+    setDepartments(newData);
+    dataRef.current.departments = newData;
     return newDepartment;
   };
 
   const updateDepartment = (id, updatedData) => {
-    setDepartments(
-      departments.map((d) => (d.id === id ? { ...d, ...updatedData } : d)),
+    const newData = departments.map((d) =>
+      d.id === id ? { ...d, ...updatedData } : d,
     );
+    setDepartments(newData);
+    dataRef.current.departments = newData;
   };
 
   const deleteDepartment = (id) => {
-    setDepartments(departments.filter((d) => d.id !== id));
+    const newData = departments.filter((d) => d.id !== id);
+    setDepartments(newData);
+    dataRef.current.departments = newData;
   };
 
-  // CRUD для пользователей
+  // ===== CRUD для пользователей =====
   const addUser = (user) => {
     const newId =
       users.length > 0 ? Math.max(...users.map((u) => u.id)) + 1 : 1;
     const newUser = { ...user, id: newId };
-    setUsers([...users, newUser]);
+    const newData = [...users, newUser];
+    setUsers(newData);
+    dataRef.current.users = newData;
     return newUser;
   };
 
   const updateUser = (id, updatedData) => {
-    setUsers(users.map((u) => (u.id === id ? { ...u, ...updatedData } : u)));
+    const newData = users.map((u) =>
+      u.id === id ? { ...u, ...updatedData } : u,
+    );
+    setUsers(newData);
+    dataRef.current.users = newData;
   };
 
   const deleteUser = (id) => {
-    setUsers(users.filter((u) => u.id !== id));
+    const newData = users.filter((u) => u.id !== id);
+    setUsers(newData);
+    dataRef.current.users = newData;
+  };
+
+  // ===== CRUD для объявлений =====
+  const addAnnouncement = (announcement) => {
+    const newId =
+      announcements.length > 0
+        ? Math.max(...announcements.map((a) => a.id)) + 1
+        : 1;
+    const newAnnouncement = { ...announcement, id: newId };
+    const newData = [...announcements, newAnnouncement];
+    setAnnouncements(newData);
+    dataRef.current.announcements = newData;
+    return newAnnouncement;
+  };
+
+  const updateAnnouncement = (id, updatedData) => {
+    const newData = announcements.map((a) =>
+      a.id === id ? { ...a, ...updatedData } : a,
+    );
+    setAnnouncements(newData);
+    dataRef.current.announcements = newData;
+  };
+
+  const deleteAnnouncement = (id) => {
+    const newData = announcements.filter((a) => a.id !== id);
+    setAnnouncements(newData);
+    dataRef.current.announcements = newData;
   };
 
   // Массовое обновление всех данных
@@ -222,12 +299,20 @@ export const DataProvider = ({ children }) => {
     setFilials(data.filials);
     setDepartments(data.departments);
     setUsers(data.users);
+    setAnnouncements(data.announcements || []);
+    dataRef.current = {
+      filials: data.filials,
+      departments: data.departments,
+      users: data.users,
+      announcements: data.announcements || [],
+    };
   };
 
   const value = {
     filials,
     departments,
     users,
+    announcements,
     loading,
     error,
     dataSource,
@@ -243,6 +328,9 @@ export const DataProvider = ({ children }) => {
     addUser,
     updateUser,
     deleteUser,
+    addAnnouncement,
+    updateAnnouncement,
+    deleteAnnouncement,
     manualSave,
     createBackup,
   };

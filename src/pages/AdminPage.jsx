@@ -8,6 +8,7 @@ import { FilialsManager } from "../components/admin/FilialsManager";
 import { DepartmentsManager } from "../components/admin/DepartmentsManager";
 import { UsersManager } from "../components/admin/UsersManager";
 import { JsonExporter } from "../components/admin/JsonExporter";
+import { AnnouncementsManager } from "../components/admin/AnnouncementsManager";
 
 export default function AdminPage() {
   const [authorized, setAuthorized] = useState(false);
@@ -87,6 +88,7 @@ export default function AdminPage() {
         {activeTab === "filials" && <FilialsManager />}
         {activeTab === "departments" && <DepartmentsManager />}
         {activeTab === "users" && <UsersManager />}
+        {activeTab === "announcements" && <AnnouncementsManager />}
       </main>
     </div>
   );

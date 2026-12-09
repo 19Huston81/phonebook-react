@@ -259,7 +259,7 @@ export const UserEditor = ({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="block text-xs font-medium text-gray-700 mb-1">
-            Местный
+            Внутренний
           </label>
           <input
             type="text"

@@ -29,11 +29,11 @@ export const SearchResults = ({
   if (totalUsers === 0) {
     return (
       <div className="text-center py-12">
-        <UserCheck className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <p className="text-gray-500 text-lg">
+        <UserCheck className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+        <p className="text-gray-500 dark:text-gray-400 text-lg">
           По запросу не найдено результатов
         </p>
-        <p className="text-gray-400 text-sm mt-2">
+        <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">
           Попробуйте изменить поисковый запрос
         </p>
       </div>
@@ -42,8 +42,9 @@ export const SearchResults = ({
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-blue-900 font-medium">
+      {/* Счётчик результатов */}
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 transition-colors duration-200">
+        <p className="text-blue-900 dark:text-blue-100 font-medium">
           Найдено записей: <span className="text-2xl">{totalUsers}</span>
         </p>
       </div>
@@ -51,10 +52,10 @@ export const SearchResults = ({
       {results.map((group, groupIndex) => (
         <div
           key={groupIndex}
-          className="border border-gray-200 rounded-lg overflow-hidden"
+          className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-800 transition-colors duration-200"
         >
           {/* Заголовок группы */}
-          <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white p-4">
+          <div className="bg-gradient-to-r from-blue-800 to-blue-400 text-white p-4">
             <h2 className="font-bold text-lg">{group.filial.name}</h2>
             {group.parentDepartment && (
               <p className="text-purple-100 text-sm mt-1">
@@ -64,28 +65,28 @@ export const SearchResults = ({
           </div>
 
           {/* Список сотрудников */}
-          <div className="p-4 bg-white">
+          <div className="p-4 bg-white dark:bg-gray-800">
             {viewMode === "table" ? (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
+                  <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-600">
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                         Отдел
                       </th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                         ФИО
                       </th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                         Должность
                       </th>
-                      <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase w-20">
-                        Местный
+                      <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase w-20">
+                        Внутренний
                       </th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                         Мобильный
                       </th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                         Email
                       </th>
                     </tr>
@@ -94,37 +95,47 @@ export const SearchResults = ({
                     {group.users.map((user) => (
                       <tr
                         key={user.id}
-                        className="hover:bg-blue-50/50 border-b border-gray-100"
+                        className="hover:bg-blue-50/50 dark:hover:bg-blue-900/20 border-b border-gray-100 dark:border-gray-700 transition-colors"
                       >
-                        <td className="px-3 py-2.5 text-xs text-gray-500">
+                        <td className="px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400">
                           {user.department.name}
                         </td>
-                        <td className="px-3 py-2.5 text-sm font-medium text-gray-900">
+                        <td className="px-3 py-2.5 text-sm font-medium text-gray-900 dark:text-gray-100">
                           {user.fio || "—"}
                         </td>
-                        <td className="px-3 py-2.5 text-sm text-gray-600">
+                        <td className="px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400">
                           {user.position || "—"}
                         </td>
-                        <td className="px-3 py-2.5 text-center text-sm">
+                        <td className="px-3 py-2.5 text-center text-sm text-gray-800 dark:text-gray-200">
                           {user.phone_local || (
-                            <span className="text-gray-300">—</span>
+                            <span className="text-gray-300 dark:text-gray-600">
+                              —
+                            </span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-sm">
                           {user.phone_mobile ? (
                             <a
                               href={`tel:${user.phone_mobile.replace(/[\s()-]/g, "")}`}
-                              className="text-blue-600 hover:underline font-medium"
+                              className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
                             >
                               {user.phone_mobile}
                             </a>
                           ) : (
-                            <span className="text-gray-300">—</span>
+                            <span className="text-gray-300 dark:text-gray-600">
+                              —
+                            </span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-sm text-blue-600">
-                          {user.email || (
-                            <span className="text-gray-300">—</span>
+                        <td className="px-3 py-2.5 text-sm">
+                          {user.email ? (
+                            <span className="text-blue-600 dark:text-blue-400">
+                              {user.email}
+                            </span>
+                          ) : (
+                            <span className="text-gray-300 dark:text-gray-600">
+                              —
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -136,7 +147,7 @@ export const SearchResults = ({
               <div className="space-y-3">
                 {group.users.map((user) => (
                   <div key={user.id}>
-                    <div className="text-xs text-gray-500 mb-1 font-medium">
+                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">
                       {user.department.name}
                     </div>
                     <EmployeeCompactRow
@@ -151,7 +162,7 @@ export const SearchResults = ({
               <div className="space-y-3">
                 {group.users.map((user) => (
                   <div key={user.id}>
-                    <div className="text-xs text-gray-500 mb-1 font-medium">
+                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">
                       {user.department.name}
                     </div>
                     <EmployeeCard

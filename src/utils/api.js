@@ -32,23 +32,18 @@ export const fetchAllData = async () => {
     const response = await fetch(`${API_BASE_URL}/api/data`);
 
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
 
     const data = await response.json();
-
-    // Валидация структуры
-    if (
-      !Array.isArray(data.filials) ||
-      !Array.isArray(data.departments) ||
-      !Array.isArray(data.users)
-    ) {
-      throw new Error("Неверный формат данных");
-    }
-
-    return data;
+    return {
+      filials: data.filials || [],
+      departments: data.departments || [],
+      users: data.users || [],
+      announcements: data.announcements || [],
+    };
   } catch (err) {
-    console.warn("Не удалось загрузить данные с сервера:", err.message);
+    console.error("Ошибка загрузки данных:", err);
     return null;
   }
 };
