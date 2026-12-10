@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Settings } from "lucide-react";
 import { useData } from "../context/DataProvider";
@@ -12,6 +12,11 @@ import { useFavorites } from "../hooks/useFavorites";
 import { FavoritesBlock } from "../components/FavoritesBlock";
 import { AnnouncementsBlock } from "../components/AnnouncementsBlock";
 import { ThemeToggle } from "../components/ThemeToggle";
+
+// Компонент будет загружен только при первом рендере
+const ExportToExcelButton = lazy(
+  () => import("../components/ExportToExcelButton"),
+);
 
 /**
  * Форматирование даты на русском языке
@@ -150,7 +155,7 @@ export default function PublicPage() {
                 {formatTime(currentTime)}
               </div>
 
-              {/* Строка с админкой и переключателем темы */}
+              {/* Строка с админкой, темой и экспортом */}
               <div className="flex items-center justify-end gap-3 mt-1">
                 <Link
                   to="/admin"
@@ -160,6 +165,16 @@ export default function PublicPage() {
                   Админ-панель
                 </Link>
                 <ThemeToggle />
+                {/* Ленивая загрузка кнопки экспорта */}
+                <Suspense
+                  fallback={
+                    <div className="w-9 h-9 flex items-center justify-center rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-400 dark:border-gray-500"></div>
+                    </div>
+                  }
+                >
+                  <ExportToExcelButton />
+                </Suspense>
               </div>
             </div>
           </div>
